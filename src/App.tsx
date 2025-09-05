@@ -1,37 +1,38 @@
-import { Assets as NavigationAssets } from '@react-navigation/elements';
-import { DarkTheme, DefaultTheme } from '@react-navigation/native';
-import { Asset } from 'expo-asset';
-import { createURL } from 'expo-linking';
-import * as SplashScreen from 'expo-splash-screen';
-import * as React from 'react';
-import { useColorScheme } from 'react-native';
-import { Navigation } from './navigation';
-
-Asset.loadAsync([
-  ...NavigationAssets,
-  require('./assets/newspaper.png'),
-  require('./assets/bell.png'),
-]);
-
-SplashScreen.preventAutoHideAsync();
-
-const prefix = createURL('/');
+import React, { useState, useEffect } from "react";
+import { View, StyleSheet } from "react-native";
+import LottieView from "lottie-react-native";
+import RootNavigator from "./navigation/RootNavigator";
 
 export function App() {
-  const colorScheme = useColorScheme();
+  const [isAnimationDone, setIsAnimationDone] = useState(false);
 
-  const theme = colorScheme === 'dark' ? DarkTheme : DefaultTheme
+  useEffect(() => {
+    const timer = setTimeout(() => setIsAnimationDone(true), 3000);
+    return () => clearTimeout(timer);
+  }, []);
 
-  return (
-    <Navigation
-      theme={theme}
-      linking={{
-        enabled: 'auto',
-        prefixes: [prefix],
-      }}
-      onReady={() => {
-        SplashScreen.hideAsync();
-      }}
-    />
-  );
+  if (!isAnimationDone) {
+    return (
+      <View style={styles.splashContainer}>
+        <LottieView
+          source={require("./assets/Food-prep.json")}
+          autoPlay
+          loop={false}
+          onAnimationFinish={() => setIsAnimationDone(true)}
+          style={{ width: 300, height: 300 }}
+        />
+      </View>
+    );
+  }
+
+  return <RootNavigator />;
 }
+
+const styles = StyleSheet.create({
+  splashContainer: {
+    flex: 1,
+    backgroundColor: "#FFF1E6",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+});
